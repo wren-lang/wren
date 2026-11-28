@@ -52,12 +52,14 @@ Example project setup:
 └── subprojects
     └── wren
 ```
-2. add the wren library as a dependency
+2. add the wren library as a dependency in your meson.build
 ```
 wren_prj = subproject('wren')
 wren_prj_dep = wren_prj.get_variable('libwren_dep')
 ```
 the wren_prj_dep is in this case the dependency and can be included like one
+
+
 
 If you like the sound of this, [let's get started][started]. You can even try
 it [in your browser][browser]! Excited? Well, come on and [get
