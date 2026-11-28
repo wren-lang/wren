@@ -40,6 +40,25 @@ while (!adjectives.isDone) System.print(adjectives.call())
     and [an easy-to-use C API][embedding]. It compiles cleanly as C99, C++98
     or anything later.
 
+### Meson setup
+1. clone the wren project in the subprojects directory
+Example project setup:
+```
+./example_project
+├── meson.build
+├── src
+│   ├── hello.wren
+│   └── main.c
+└── subprojects
+    └── wren
+```
+2. add the wren library as a dependency
+```
+wren_prj = subproject('wren')
+wren_prj_dep = wren_prj.get_variable('libwren_dep')
+```
+the wren_prj_dep is in this case the dependency and can be included like one
+
 If you like the sound of this, [let's get started][started]. You can even try
 it [in your browser][browser]! Excited? Well, come on and [get
 involved][contribute]!
