@@ -12,5 +12,10 @@ src = ['src/vm/wren_compiler.c', 'src/vm/wren_core.c', 'src/vm/wren_debug.c',
         'src/vm/wren_vm.c', 'src/optional/wren_opt_meta.c', 
         'src/optional/wren_opt_random.c']
         
-libwren = shared_library('wren', src, include_directories : inc,
+libwren_so = shared_library('wren', src, include_directories : inc,
                           dependencies : libm)
+
+libwren_a = static_library('wren', src, include_directories : inc,
+                          dependencies : libm)
+libwren_dep = declare_dependency (include_directories : 'src/include/',
+    link_with : libwren_a)
