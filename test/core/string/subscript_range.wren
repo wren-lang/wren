@@ -50,4 +50,11 @@ System.print("søméஃthîng"[2..6]) // expect: méஃ
 System.print("søméஃthîng"[2...6]) // expect: mé
 System.print("søméஃthîng"[2...7]) // expect: méஃ
 
-// TODO: Strings including invalid UTF-8.
+// Invalid UTF-8 bytes are preserved as raw bytes, like single-byte
+// subscripting does, instead of being dropped or replaced with NUL bytes.
+System.print("a\xffb"[0..-1].bytes.toList) // expect: [97, 255, 98]
+System.print("\xff"[0..0].bytes.toList) // expect: [255]
+System.print("a\xc3b"[0..-1].bytes.toList) // expect: [97, 195, 98]
+System.print("a\xc3"[0..-1].bytes.toList) // expect: [97, 195]
+System.print("a\xffb"[-1..0].bytes.toList) // expect: [98, 255, 97]
+System.print("\xc0\xaf"[0..-1].bytes.toList) // expect: [47]
