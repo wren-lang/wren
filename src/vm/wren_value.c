@@ -732,7 +732,17 @@ Value wrenNewStringFromRange(WrenVM* vm, ObjString* source, int start,
   int length = 0;
   for (uint32_t i = 0; i < count; i++)
   {
-    length += wrenUtf8DecodeNumBytes(from[start + i * step]);
+    int index = start + i * step;
+
+    // Continuation bytes are part of a sequence whose first byte is
+    // handled separately, so they don't add anything on their own.
+    if ((from[index] & 0xc0) == 0x80) continue;
+
+    int codePoint = wrenUtf8Decode(from + index, source->length - index);
+
+    // An invalid UTF-8 sequence is preserved as a single raw byte, like
+    // wrenStringCodePointAt() does for single-byte subscripting.
+    length += codePoint == -1 ? 1 : wrenUtf8EncodeNumBytes(codePoint);
   }
 
   ObjString* result = allocateString(vm, length);
@@ -742,9 +752,15 @@ Value wrenNewStringFromRange(WrenVM* vm, ObjString* source, int start,
   for (uint32_t i = 0; i < count; i++)
   {
     int index = start + i * step;
+    if ((from[index] & 0xc0) == 0x80) continue;
+
     int codePoint = wrenUtf8Decode(from + index, source->length - index);
 
-    if (codePoint != -1)
+    if (codePoint == -1)
+    {
+      *to++ = from[index];
+    }
+    else
     {
       to += wrenUtf8Encode(codePoint, to);
     }
